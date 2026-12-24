@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+
+readarray -t HOME_FILES < <(find home -type f)
+readarray -t ROOT_FILES < <(find root -type f)
+
+copy_dots () {
+    FROM=$1
+    TO=$2
+
+    readarray -t FILES < <(find "${FROM}" -type f)
+
+    for file in "${FILES[@]}"; do
+        to_path="${file/${FROM}/${TO}}"
+	rm "${to_path}"
+	cp "${file}" "${to_path}"
+    done
+}
+
+copy_dots home ~
+sudo bash -c "$(declare -f copy_dots); copy_dots root" 
+

@@ -1,0 +1,55 @@
+@import "frappe.css";
+
+* {
+    font-family: "FiraCode Nerd Font";
+    font-size: 16px;
+}
+
+#waybar {
+    background: alpha(@surface0, 0.7);
+    color: @text;
+    /* border-radius: 8px; */
+    border-bottom: 2px solid @mauve;
+}
+
+label.module, box.module {
+    margin: 8px;
+}
+
+#workspaces {
+    margin-right: 0px;
+}
+
+#workspaces button {
+    border-radius: 8px;
+    /*border: 2px solid @mauve;*/
+    padding: 2px 2px 2px 8px;
+    margin-right: 4px;
+    color: @text;
+}
+
+#workspaces button.active {
+    background-color: alpha(@surface1, 0.4);
+}
+
+#workspaces button:hover {
+    background-color: alpha(@overlay0, 0.4);
+}
+
+#workspaces button:hover, #custom-lock:hover, #custom-keyboard:hover {
+    color: @mauve;
+}
+
+#custom-separator, #custom-separator-battery, #custom-separator-mouse, #custom-separator-keyboard, #custom-separator-backlight, #custom-separator-network, #custom-separator-bluetooth {
+    font-size: 0px;
+
+    margin-top: 0;
+    margin-bottom: 0;
+
+    border-left: 2px solid @mauve;
+}
+
+#custom-lock, #custom-keyboard {
+    margin-left: 12px;
+}
+

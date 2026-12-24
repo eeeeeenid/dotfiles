@@ -1,0 +1,182 @@
+{
+    "position": "top",
+    "margin-bottom": 0,
+    "modules-left": [
+        "niri/workspaces",
+
+        "custom/separator",
+        "cpu",
+
+        "custom/separator",
+        "memory",
+        
+        "custom/separator",
+        "disk",
+
+        "custom/separator-network",
+        "network",
+
+        "custom/separator"
+    ],
+    "modules-center": ["clock"],
+    "modules-right": [
+        "custom/separator",
+        "tray",
+
+        "custom/separator-bluetooth",
+        "bluetooth",
+
+        "custom/separator-mouse",
+        "custom/mouse-battery",
+
+        "custom/separator-battery",
+        "battery",
+
+        "custom/separator",
+        "wireplumber",
+
+        "custom/separator-backlight",
+        "backlight",
+
+        "custom/separator-keyboard",
+        "custom/keyboard",
+        
+        "custom/separator",
+        "custom/lock"
+    ],
+    "clock": {
+        "interval": 1,
+        "format": "{:%d/%m/%Y %H:%M:%S}",
+        "tooltip": false
+    },
+    "tray": {
+        "icon-size": 16,
+        "spacing": 8
+    },
+    "bluetooth": {
+        "format-off": "󰂲",
+        "format-on": "",
+        "format-connected": "󰂱 {num_connections}",
+        "format-no-controller": "",
+        "interval": 60,
+        "tooltip": false,
+    },
+    "network": {
+        "format": "{ipaddr}",
+        "on-click": "~/.config/waybar/scripts/nm-connection-editor",
+        "interval": 60,
+        "tooltip": false
+    },
+    "cpu": {
+        "format": " {usage}%",
+        "interval": 1,
+        "tooltip": false
+    },
+    "memory": {
+        "tooltip-format": "{used:0.02f} GiB / {total:0.02f} GiB ({swapUsed:0.02f} GiB / {swapTotal:0.02f} GiB swap)",
+        "format": " {percentage}%",
+        "interval": 1
+    },
+    "disk": {
+        "tooltip-format": "{specific_used:0.02f} GiB / {specific_total:0.02f} GiB",
+        "format": "󰋊 {percentage_used}%",
+        "unit": "GiB",
+        "interval": 10
+    },
+    "wireplumber": {
+        "format": "󰓃 {volume}%",
+        "format-muted": "󰓃 0%",
+        "max-volume": 100,
+        "tooltip": false
+    },
+    "battery": {
+        "format": "{icon} {capacity}%",
+        "format-icons": {
+            "default": ["󰁺", "󰁽", "󰂀", "󰁹"],
+            "charging": ["󰢜 ", "󰂈 ", "󰢞 ", "󰂅 "],
+            "plugged": ["󰢜 ", "󰂈 ", "󰢞 ", "󰂅 "]
+        },
+        "interval": 10,
+        "tooltip-format": "{capacity}% ({time})"
+    },
+    "custom/mouse-battery": {
+        "exec-if": "[[ \"$(cat /sys/class/power_supply/hidpp_battery_0/model_name)\" == \"G305 Lightspeed Wireless Gaming Mouse\" ]]",
+        "format": "󰍽 {}",
+        "exec": "cat /sys/class/power_supply/hidpp_battery_0/capacity_level",
+        "interval": 10,
+        "tooltip": false
+    },
+    "custom/lock": {
+        "format": " ",
+        "tooltip": false,
+        "menu": "on-click",
+        "menu-file": "~/.config/waybar/menus/lock_menu.xml",
+        "menu-actions": {
+            "lock": "swaylock",
+            "logout": "niri msg action quit --skip-confirmation",
+            "poweroff": "poweroff",
+            "reboot": "reboot",
+            "suspend": "swaylock & (sleep 2 && systemctl suspend)",
+            "hibernate": "swaylock & (sleep 2 && systemctl hibernate)"
+        }
+    },
+    "custom/keyboard": {
+        "format": "󰌌 ",
+        "tooltip": false,
+        "exec-if": "grep -q ID_INPUT_TOUCHSCREEN=1 /run/udev/data/*",
+        "interval": "once",
+        "exec": "echo x", // Same as below
+        "on-click": "~/.config/waybar/scripts/keyboard"
+    },
+    "backlight": {
+        "format": "󰍹 {percent}%",
+        "tooltip": false
+    },
+    "custom/separator-backlight": {
+        "format": " ",
+        "tooltip": false,
+        "exec-if": "which brightnessctl",
+        "interval": "once",
+        "exec": "echo x" // Needs to echo something since empty -> won't render; no echo -> won't render since exec-if needs an exec
+    },
+    "custom/separator": {
+        "format": " ",
+        "tooltip": false
+    },
+    "custom/separator-mouse": {
+        "format": " ",
+        "tooltip": false,
+        "exec-if": "[[ \"$(cat /sys/class/power_supply/hidpp_battery_0/model_name)\" == \"G305 Lightspeed Wireless Gaming Mouse\" ]]",
+        "interval": 60,
+        "exec": "echo x" // Needs to echo something since empty -> won't render; no echo -> won't render since exec-if needs an exec
+    },
+    "custom/separator-keyboard": {
+        "format": " ",
+        "tooltip": false,
+        "exec-if": "grep -q ID_INPUT_TOUCHSCREEN=1 /run/udev/data/*",
+        "interval": "once",
+        "exec": "echo x" // Same as above
+    },
+    "custom/separator-battery": {
+        "format": " ",
+        "tooltip": false,
+        "exec-if": "test -d /sys/class/power_supply/BAT0",
+        "interval": "once",
+        "exec": "echo x" // Same as above
+    },
+    "custom/separator-network": {
+        "format": " ",
+        "tooltip": false,
+        "exec-if": "[[ \"$(ip route)\" != \"\" ]]",
+        "interval": 60,
+        "exec": "echo x" // Same as above
+    },
+    "custom/separator-bluetooth": {
+        "format": " ",
+        "tooltip": false,
+        "exec-if": "which bluetoothctl",
+        "interval": 60,
+        "exec": "echo x"
+    }
+  }
+}

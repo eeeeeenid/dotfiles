@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+if [[ "$(pgrep -fx nm-connection-editor)" == "" ]]; then
+    nm-connection-editor
+else
+    killall nm-connection-editor
+fi

@@ -1,0 +1,10 @@
+#!/usr/bin/bash
+
+WVKBD_PID="$(pidof wvkbd-deskintl)"
+
+if [[ "${WVKBD_PID}" == "" ]]; then
+    wvkbd-deskintl --fn "FiraCode Nerd Font 16" --bg "414559" --fg "51576d" --fg-sp "626880" --press "737994" --press-sp "838ba7" --text "c6d0f5" --text-sp "c6d0f5" --text-press "c6d0f5" --text-press-sp "c6d0f5"
+else
+    kill -s SIGRTMIN "${WVKBD_PID}"
+fi
+
