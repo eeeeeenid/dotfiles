@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+
+# Based on https://gist.github.com/h0m3/0e2296a862833032f5a187c44142c06d
+
+pacman-key --recv-keys F3B607488DB35A47 --keyserver keyserver.ubuntu.com
+pacman-key --lsign-key F3B607488DB35A47
+curl -o /etc/pacman.d/cachyos-mirrorlist https://raw.githubusercontent.com/CachyOS/CachyOS-PKGBUILDS/master/cachyos-mirrorlist/cachyos-mirrorlist
+paru -Syu
+paru -S cachyos-eac-signing-key linux-cachyos-eac systemd-boot-cachyos-signed
+
+sbctl enroll-keys --append --partial db --custom --ignore-immutable
+
+mkdir /boot/EFI/cachyos-eac
+install -Dm644 /usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed /boot/EFI/cachyos-eac/systemd-bootx64.efi
+install -Dm644 /boot/vmlinuz-linux-cachyos-eac /boot/EFI/cachyos-eac/vmlinuz-linux-cachyos-eac
+install -Dm644 /boot/initramfs-linux-cachyos-eac.img /boot/EFI/cachyos-eac/initramfs-linux-cachyos-eac.img
+
+UCODE_FILE="$(find /boot/*-ucode.img -type f)"
+UCODE_TYPE="${UCODE_FILE//\/boot\/}"
+install -Dm644 "${UCODE_FILE}" "${UCODE_FILE/boot/boot\/EFI\/cachyos-eac}"
+
+CMDLINE="$(cat /proc/cmdline)"
+cat <<EOF > /boot/loader/entries/cachyos-eac.conf
+title CachyOS EAC
+linux /EFI/cachyos-eac/vmlinuz-linux-cachyos-eac
+initrd /EFI/cachyos-eac/${UCODE_TYPE}
+initrd /EFI/cachyos-eac/initramfs-linux-cachyos-eac.img
+options ${CMDLINE} lockdown=integrity lsm=landlock,lockdown,yama,integrity,bpf iommu.passthrough=0 module.sig_enforce=1 sysctl.kernel.kexec_load_disabled=1 intel_iommu=on
+EOF
+
+efibootmgr --create --disk /dev/nvme0n1 --part 1 --label "CachyOS EAC" --loader '\EFI\cachyos-eac\systemd-bootx64.efi' --unicode
+
+cat <<EOF > /usr/local/sbin/update-cachyos-eac-esp
+#!/usr/bin/env bash
+set -euo pipefail
+
+test -s "/boot/vmlinuz-linux-cachyos-eac"
+
+install -Dm644 \
+    "/boot/vmlinuz-linux-cachyos-eac" \
+    "/boot/EFI/cachyos-eac/vmlinuz-linux-cachyos-eac"
+
+if [[ -s "/boot/${UCODE_TYPE}" ]]; then
+    install -Dm644 \
+        "/boot/${UCODE_TYPE}" \
+        "/boot/EFI/cachyos-eac/${UCODE_TYPE}"
+fi
+
+echo "CachyOS EAC files synchronized."
+EOF
+chmod +x /usr/local/sbin/update-cachyos-eac-esp
+
+mkdir -p /etc/pacman.d/hooks
+cat <<EOF >/etc/pacman.d/hooks/90-cachyos-eac-esp.hook
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = linux-cachyos-eac
+Target = ${UCODE_TYPE}
+
+[Action]
+Description = Synchronizing CachyOS EAC boot files to EFI
+When = PostTransaction
+Exec = /usr/local/sbin/update-cachyos-eac-esp
+EOF
+

@@ -1,4 +1,0 @@
-= How to run Fortnite on Arch Linux
-
-This guide is a collection of commands I used to install the CachyOS EAC kernel on my normal Arch install to play Fortnite.
-
